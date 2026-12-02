@@ -4,7 +4,8 @@ import re
 
 from app.core.text import normalize_vi
 from app.modules.results.schemas import (
-    ACNE_SEVERITY_LABELS, ACNE_TYPE_LABELS, AcneSummary, Finding, PossibleCondition, ScanResult, VisionAnalysis,
+    ACNE_SEVERITY_LABELS, ACNE_TYPE_LABELS, VISIBLE_SIGN_LABELS, AcneSummary, Finding, PossibleCondition, ScanResult,
+    VisionAnalysis,
 )
 
 ACNE_REGIONS = {"face", "skin"}
@@ -81,10 +82,16 @@ def safe_reason(text: str | None) -> str | None:
     return text
 
 
+def visible_signs(vision: VisionAnalysis) -> list[str]:
+    """Mã dấu hiệu hợp lệ AI đã liệt kê (mã lạ coi như "khác" — vẫn là bất thường)."""
+    return list(dict.fromkeys(s if s in VISIBLE_SIGN_LABELS else "khac" for s in vision.visible_signs if s.strip()))
+
+
 def vision_normal(vision: VisionAnalysis, conditions: list[PossibleCondition]) -> bool:
     """Chỉ coi là "bình thường" khi mọi tín hiệu đều nhất quán — mâu thuẫn thì không."""
     return (
         vision.no_abnormality_seen
+        and not visible_signs(vision)
         and not (vision.acne and vision.acne.types)
         and vision.region_visible
         and not vision.provider_error
@@ -111,6 +118,9 @@ def observed_issue(vision: VisionAnalysis | None, conditions: list[PossibleCondi
         return f"Có mụn{sev}{where}: {', '.join(t.split(' (')[0].lower() for t in acne.types[:3])}"
     if conditions:
         return f"Có dấu hiệu nghi {conditions[0].name.lower()}"
+    signs = [VISIBLE_SIGN_LABELS[s] for s in visible_signs(vision)]
+    if signs:
+        return "Có dấu hiệu: " + ", ".join(x.lower() for x in signs[:3])
     # AI báo "không thấy bất thường" nhưng chưa đủ điều kiện (ví dụ ảnh chưa tốt): findings chỉ là mô tả bình thường.
     if findings and not vision.no_abnormality_seen:
         return findings[0].description[:120]

@@ -125,3 +125,18 @@ def test_later_normal_frame_does_not_overwrite_abnormal_one(client, headers, gem
     r = client.post(f"/v1/scans/{sid}/finalize", headers=headers).json()
     assert r["triage"]["normal"] is False
     assert r["observed_issue"] == "Mụn viêm nhẹ ở má trái"
+
+
+def test_visible_signs_block_normal_and_say_what(client, headers, gemini_enabled):
+    """AI tự mâu thuẫn: nói 'bình thường' nhưng đã liệt kê dấu hiệu -> không bình thường, ghi rõ dấu hiệu."""
+    gemini_enabled({**NORMAL, "visible_signs": ["mun", "tham_seo"]})
+    frame, r = _finalize(client, headers, "face", red_flags_all_no("face"))
+    assert frame["no_abnormality_seen"] is False and r["triage"]["normal"] is False
+    assert frame["observed_issue"] == "Có dấu hiệu: mụn, thâm hoặc sẹo"
+
+
+def test_unknown_sign_code_still_abnormal(client, headers, gemini_enabled):
+    gemini_enabled({**NORMAL, "visible_signs": ["ma_la"]})
+    frame, _ = _finalize(client, headers, "skin", red_flags_all_no("skin"))
+    assert frame["no_abnormality_seen"] is False
+    assert "bất thường khác" in frame["observed_issue"]

@@ -29,6 +29,24 @@ ACNE_TYPE_LABELS: dict[str, str] = {
 }
 ACNE_SEVERITY_LABELS = {"nhe": "Nhẹ", "vua": "Vừa", "nang": "Nặng"}
 
+# Danh mục dấu hiệu nhìn thấy — AI phải liệt kê TRƯỚC khi kết luận "bình thường".
+VISIBLE_SIGN_LABELS: dict[str, str] = {
+    "mun": "Mụn",
+    "nhan_mun": "Nhân mụn (đầu đen/trắng)",
+    "tham_seo": "Thâm hoặc sẹo",
+    "do_viem": "Vùng đỏ / viêm",
+    "san_ban": "Sẩn, mẩn hoặc phát ban",
+    "sung": "Sưng",
+    "vay_kho": "Bong vảy, khô sần hoặc nứt nẻ",
+    "vet_thuong": "Vết thương, trầy xước hoặc loét",
+    "chay_dich": "Chảy dịch hoặc mủ",
+    "dom_sac_to": "Đốm nâu, nám hoặc tăng sắc tố",
+    "mang_trang": "Mảng trắng hoặc mất sắc tố",
+    "bam_tim": "Bầm tím",
+    "not_ruoi_bat_thuong": "Nốt ruồi / đốm sắc tố bất thường",
+    "khac": "Dấu hiệu bất thường khác",
+}
+
 
 class AcneAssessment(BaseModel):
     """Mô tả mụn nhìn thấy. Mức độ là ước lượng tham khảo, KHÔNG phải thang điểm đã kiểm chứng."""
@@ -55,6 +73,8 @@ class VisionAnalysis(BaseModel):
     visual_concern: Literal["none", "see_doctor", "urgent"] = "none"
     # AI thấy rõ vùng cần quét và KHÔNG thấy dấu hiệu bất thường nào.
     no_abnormality_seen: bool = False
+    # Các loại dấu hiệu nhìn thấy (mã trong VISIBLE_SIGN_LABELS). Có bất kỳ mã nào -> KHÔNG bình thường.
+    visible_signs: list[str] = Field(default_factory=list)
     # Cụm từ ngắn: người dùng đang có dấu hiệu gì (ví dụ "Mụn viêm nhẹ ở hai má"). Không phải chẩn đoán.
     main_issue: str | None = None  # cắt ngắn ở validator, không để lỗi schema làm hỏng cả phân tích
     acne: AcneAssessment | None = None

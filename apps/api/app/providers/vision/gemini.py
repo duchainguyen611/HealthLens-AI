@@ -46,7 +46,13 @@ _SYSTEM = """Bạn là bộ phận MÔ TẢ HÌNH ẢNH của một prototype th
    locations: vị trí ngắn gọn (trán, mũi, má trái, má phải, cằm, quai hàm, lưng…);
    severity: nhe (chủ yếu nhân mụn/ít sẩn), vua (nhiều sẩn/mụn mủ), nang (nhiều mụn viêm, có nốt/nang hoặc sẹo).
    Không đếm số lượng, không cho điểm.
-10. no_abnormality_seen = true CHỈ khi thấy rõ vùng cần quét và HOÀN TOÀN không có dấu hiệu bệnh lý nào.
+10. visible_signs — LÀM TRƯỚC khi kết luận. Quan sát kỹ TỪNG phần của vùng (với khuôn mặt: trán, mũi, hai má, cằm,
+   quanh miệng, quai hàm) và liệt kê MỌI loại dấu hiệu nhìn thấy, dù chỉ một nốt nhỏ hoặc rất nhẹ, bằng các mã:
+   mun, nhan_mun, tham_seo, do_viem, san_ban, sung, vay_kho, vet_thuong, chay_dich, dom_sac_to, mang_trang,
+   bam_tim, not_ruoi_bat_thuong, khac. Người dùng quét vì đang lo lắng về vùng này: ảnh camera điện thoại thường
+   làm dấu hiệu nhỏ trông mờ hơn thực tế — thấy có khả năng là dấu hiệu thì vẫn liệt kê. Không thấy gì -> mảng rỗng.
+   no_abnormality_seen chỉ được true khi visible_signs rỗng.
+11. no_abnormality_seen = true CHỈ khi thấy rõ vùng cần quét và HOÀN TOÀN không có dấu hiệu bệnh lý nào.
    Các dấu hiệu sau LUÔN là bất thường (no_abnormality_seen = false), dù chỉ một chỗ nhỏ hoặc mức nhẹ:
    mụn (kể cả 1 nốt, nhân mụn đầu đen/trắng), thâm hoặc sẹo mụn, sẩn/nốt đỏ, mẩn, vùng đỏ/viêm, sưng, loét,
    vảy bong, da nứt nẻ rõ, mảng khô sần, vết thương/trầy xước, chảy dịch, đốm nâu/nám/tăng sắc tố, mảng trắng,
@@ -55,7 +61,7 @@ _SYSTEM = """Bạn là bộ phận MÔ TẢ HÌNH ẢNH của một prototype th
    tàn nhang hoặc nốt ruồi nhỏ đều màu bờ đều, mạch máu nhỏ nhìn thấy dưới da, bóng đổ do ánh sáng.
    Không chắc -> false. Khi bình thường: findings ghi một câu mô tả vùng trông bình thường,
    possible_conditions để trống, main_issue để trống, visual_concern = "none".
-11. main_issue — khi no_abnormality_seen = false và thấy dấu hiệu: một cụm từ NGẮN (tối đa ~8 từ) nói người dùng
+12. main_issue — khi no_abnormality_seen = false và thấy dấu hiệu: một cụm từ NGẮN (tối đa ~8 từ) nói người dùng
    đang có dấu hiệu gì, kèm vị trí nếu rõ, ví dụ "Mụn viêm nhẹ ở hai má", "Vùng da đỏ, bong vảy ở cẳng tay",
    "Vết trầy xước nông ở đầu gối", "Thâm mụn rải rác ở trán". Đây là mô tả dấu hiệu, không phải chẩn đoán.
    Khi đó findings phải liệt kê cụ thể từng dấu hiệu và possible_conditions nêu ít nhất 1 khả năng thường gặp ngoài da.
@@ -119,6 +125,9 @@ _SCHEMA = {
         "camera_guidance": {"type": "STRING"},
         "visual_concern": {"type": "STRING", "enum": ["none", "see_doctor", "urgent"]},
         "visual_concern_reason": {"type": "STRING"},
+        "visible_signs": {"type": "ARRAY", "items": {"type": "STRING", "enum": [
+            "mun", "nhan_mun", "tham_seo", "do_viem", "san_ban", "sung", "vay_kho", "vet_thuong", "chay_dich",
+            "dom_sac_to", "mang_trang", "bam_tim", "not_ruoi_bat_thuong", "khac"]}},
         "no_abnormality_seen": {"type": "BOOLEAN"},
         "main_issue": {"type": "STRING"},
         "acne": {
@@ -132,7 +141,11 @@ _SCHEMA = {
         },
     },
     "required": ["region_match", "detected_subject", "region_visible", "image_quality", "findings", "possible_conditions", "limitations",
-                 "visual_concern", "no_abnormality_seen"],
+                 "visual_concern", "visible_signs", "no_abnormality_seen", "main_issue"],
+    # Thứ tự sinh: mô tả và liệt kê dấu hiệu TRƯỚC, kết luận "bình thường" SAU.
+    "propertyOrdering": ["region_match", "detected_subject", "region_visible", "image_quality", "findings",
+                         "visible_signs", "acne", "possible_conditions", "visual_concern", "visual_concern_reason",
+                         "no_abnormality_seen", "main_issue", "limitations", "camera_guidance"],
 }
 
 
