@@ -158,3 +158,26 @@ def test_gemini_falls_back_to_next_model_when_overloaded(client, headers, monkey
         assert frame["findings"][0]["description"] == "Vài sẩn đỏ nhỏ"
     finally:
         app.dependency_overrides.clear()
+
+
+def test_all_models_out_of_quota_says_so(client, headers, monkeypatch):
+    calls = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls.append(request.url.path.split("/")[-1].split(":")[0])
+        return httpx.Response(429, json={"error": {"status": "RESOURCE_EXHAUSTED"}})
+
+    transport = httpx.MockTransport(handler)
+    real = httpx.AsyncClient
+    monkeypatch.setattr(gemini.httpx, "AsyncClient", lambda **kw: real(transport=transport, **kw))
+    base = get_settings()
+    app.dependency_overrides[get_settings] = lambda: Settings(**{
+        **base.model_dump(), "vision_provider": "gemini", "gemini_api_key": "test-key",
+        "gemini_model": "primary-model", "gemini_fallback_models": ["b1", "b2"]})
+    try:
+        _, frame = _scan_with_frame(client, headers)
+        assert calls == ["primary-model", "b1", "b2"]
+        assert any("hết lượt" in x for x in frame["limitations"])
+        assert frame["no_abnormality_seen"] is False
+    finally:
+        app.dependency_overrides.clear()

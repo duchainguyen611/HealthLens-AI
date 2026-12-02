@@ -7,6 +7,7 @@ Kiểm tra lại tên model, giới hạn, điều khoản xử lý dữ liệu 
 import base64
 import json
 import logging
+import time
 
 import httpx
 from pydantic import ValidationError
@@ -160,11 +161,12 @@ class GeminiVisionProvider(VisionProvider):
     sends_to_cloud = True
 
     def __init__(self, api_key: str, model: str, timeout_s: float, fallback_models: list[str] | None = None,
-                 thinking_level: str | None = "low"):
+                 thinking_level: str | None = "low", total_budget_s: float | None = None):
         self.api_key = api_key
         self.models = [model, *[m for m in (fallback_models or []) if m != model]]
         self.timeout_s = timeout_s
         self.thinking_level = thinking_level
+        self.total_budget_s = total_budget_s or timeout_s * len(self.models)
 
     def _body(self, model: str, image: bytes, mime_type: str, region: str, region_label: str) -> dict:
         config: dict = {"temperature": 0.2, "responseMimeType": "application/json", "responseSchema": _SCHEMA}
@@ -186,16 +188,24 @@ class GeminiVisionProvider(VisionProvider):
     async def analyze(self, image: bytes, mime_type: str, region: str, region_label: str,
                       quality: QualityReport) -> VisionAnalysis:
         last_error = "unknown"
+        quota_hits = 0
+        deadline = time.monotonic() + self.total_budget_s
         async with httpx.AsyncClient(timeout=self.timeout_s) as client:
             for model in self.models:
+                remaining = deadline - time.monotonic()
+                if remaining < 5:
+                    last_error = "budget_exhausted"
+                    break
                 try:
                     resp = await client.post(
                         _ENDPOINT.format(model=model),
                         headers={"x-goog-api-key": self.api_key},
                         json=self._body(model, image, mime_type, region, region_label),
+                        timeout=min(self.timeout_s, remaining),
                     )
                     if resp.status_code in _RETRYABLE or resp.status_code == 404:
                         last_error = f"HTTP {resp.status_code}"
+                        quota_hits += resp.status_code == 429
                         log.warning("Gemini %s unavailable (%s), trying next model", model, last_error)
                         continue
                     resp.raise_for_status()
@@ -214,11 +224,16 @@ class GeminiVisionProvider(VisionProvider):
                     # Lỗi không tạm thời (sai key, phản hồi sai schema…) — dừng. Không log nội dung ảnh/phản hồi.
                     last_error = type(exc).__name__
                     break
-        log.warning("Gemini vision failed: %s", last_error)
+        log.warning("Gemini vision failed: %s (quota hits: %d/%d)", last_error, quota_hits, len(self.models))
+        if quota_hits == len(self.models):
+            reason = ("AI nhận diện hình ảnh đã hết lượt sử dụng miễn phí hôm nay nên chưa phân tích được ảnh. "
+                      "Kết quả hiện chỉ dựa trên câu trả lời của bạn; hãy thử lại sau.")
+        else:
+            reason = ("Không thể phân tích hình ảnh bằng AI lúc này (dịch vụ AI bận hoặc lỗi). "
+                      "Bạn có thể quét lại sau ít phút; kết quả hiện dựa trên câu trả lời của bạn.")
         return VisionAnalysis(
             image_quality=quality.quality,
-            limitations=["Không thể phân tích hình ảnh bằng AI lúc này (dịch vụ AI bận hoặc lỗi). "
-                         "Bạn có thể quét lại sau ít phút; kết quả hiện dựa trên câu trả lời của bạn."],
+            limitations=[reason],
             camera_guidance=quality.guidance(),
             model_version=f"gemini:{self.models[0]}",
             provider_error=True,
