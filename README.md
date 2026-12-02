@@ -71,6 +71,10 @@ API giữ phiên quét trong bộ nhớ và chạy giọng đọc Piper nên c�
    `HEALTHLENS_API_URL=https://<tên>.onrender.com` (không có `/` cuối), rồi **Redeploy** — địa chỉ API được cố định lúc build.
 
 Gói miễn phí của Render ngủ khi không có truy cập; lần mở đầu mất khoảng 30–60 giây.
+3. **Giữ API luôn thức**: workflow [keep-alive.yml](.github/workflows/keep-alive.yml) gọi `/v1/health` mỗi 10 phút
+   từ GitHub, nên API vẫn chạy khi bạn tắt máy/trình duyệt. Đặt biến repo `HEALTHLENS_API_URL=https://<tên>.onrender.com`
+   (Settings › Secrets and variables › Actions › Variables). Chạy 24/7 tốn ~744 giờ/tháng, vừa trong 750 giờ miễn phí
+   của Render (chỉ đủ cho **một** dịch vụ miễn phí).
 
 ## API
 

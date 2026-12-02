@@ -15,12 +15,32 @@ export default function ScanSetup() {
   const [regions, setRegions] = useState<Region[] | null>(null);
   const [region, setRegion] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [aiAvailable, setAiAvailable] = useState(false);
+  // null = chưa biết (máy chủ chưa trả lời) -> không hiện thông báo "chưa bật AI" sai.
+  const [aiAvailable, setAiAvailable] = useState<boolean | null>(null);
+  const [waking, setWaking] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    api.regions().then(setRegions).catch((e) => setError(errorMessage(e)));
-    api.health().then((h) => setAiAvailable(h.vision_provider !== "mock")).catch(() => {});
+    let cancelled = false;
+    // Trả lời chậm = máy chủ miễn phí đang khởi động lại sau khi ngủ.
+    const slow = setTimeout(() => setWaking(true), 4_000);
+    api
+      .waitForServer()
+      .then(async (h) => {
+        if (cancelled) return;
+        setAiAvailable(h.vision_provider !== "mock");
+        const r = await api.regions();
+        if (!cancelled) setRegions(r);
+      })
+      .catch((e) => !cancelled && setError(errorMessage(e)))
+      .finally(() => {
+        clearTimeout(slow);
+        if (!cancelled) setWaking(false);
+      });
+    return () => {
+      cancelled = true;
+      clearTimeout(slow);
+    };
   }, []);
 
   async function start(mode: "camera" | "text") {
@@ -44,7 +64,9 @@ export default function ScanSetup() {
       </div>
 
       {error && <Notice tone="error">{error}</Notice>}
-      {!regions && !error && <Spinner label="Đang tải…" />}
+      {!regions && !error && (
+        <Spinner label={waking ? "Máy chủ đang khởi động, có thể mất 30–60 giây… Vui lòng giữ trang này." : "Đang tải…"} />
+      )}
       {regions?.find((r) => r.id === region)?.experimental && (
         <Notice tone="warn">
           Vùng này đang <strong>thử nghiệm</strong>: quy tắc an toàn và nội dung chưa được chuyên gia đánh giá riêng.
@@ -85,7 +107,7 @@ export default function ScanSetup() {
       )}
 
       <Card className="space-y-2">
-        {!aiAvailable && (
+        {aiAvailable === false && (
           <Notice>Máy chủ demo chưa bật AI nhận diện — ứng dụng chỉ kiểm tra chất lượng ảnh và đánh giá theo dấu hiệu bạn chọn.</Notice>
         )}
         <p className="text-xs text-slate-500">

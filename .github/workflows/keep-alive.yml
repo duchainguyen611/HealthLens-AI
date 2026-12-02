@@ -1,0 +1,29 @@
+# Giữ API trên Render luôn thức.
+# Gói miễn phí của Render tự ngủ sau ~15 phút không có truy cập, lần mở sau mất 30–60 giây.
+# Workflow này gọi /v1/health mỗi 10 phút từ máy chủ GitHub, nên API vẫn chạy khi bạn tắt máy / tắt trình duyệt.
+#
+# Cấu hình (khuyên dùng): GitHub repo › Settings › Secrets and variables › Actions › Variables ›
+#   HEALTHLENS_API_URL = https://<tên>.onrender.com   (không có / cuối)
+# Nếu chưa đặt, workflow gọi qua proxy của web trên Vercel.
+#
+# Lưu ý: GitHub tự tắt workflow theo lịch nếu repo không có commit nào trong 60 ngày — khi đó vào tab Actions bật lại.
+name: Keep API awake
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping /v1/health
+        env:
+          API_URL: ${{ vars.HEALTHLENS_API_URL || 'https://web-xi-indol-64.vercel.app/api' }}
+        run: |
+          for i in 1 2 3 4; do
+            if curl -fsS --max-time 90 "$API_URL/v1/health"; then echo; echo "API đang chạy"; exit 0; fi
+            echo "Lần $i chưa được, thử lại sau 15 giây…"; sleep 15
+          done
+          echo "::warning::API không trả lời: $API_URL/v1/health"

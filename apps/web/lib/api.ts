@@ -74,8 +74,28 @@ export interface Health {
   session_ttl_minutes: number;
 }
 
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * Chờ máy chủ sẵn sàng. API trên gói miễn phí (Render) ngủ khi không có truy cập và mất 30–60 giây để
+ * khởi động lại; trong lúc đó proxy trả lỗi 5xx hoặc treo. Thử lại tới `maxWaitMs` thay vì báo lỗi ngay.
+ */
+async function waitForServer(maxWaitMs = 180_000): Promise<Health> {
+  const deadline = Date.now() + maxWaitMs;
+  for (;;) {
+    try {
+      return await request<Health>("/health", { signal: AbortSignal.timeout(25_000) });
+    } catch (e) {
+      const retryable = !(e instanceof ApiError) || e.status === 0 || e.status >= 500;
+      if (!retryable || Date.now() + 3_000 > deadline) throw e;
+      await sleep(3_000);
+    }
+  }
+}
+
 export const api = {
   health: () => request<Health>("/health"),
+  waitForServer,
   regions: () => request<{ regions: Region[] }>("/regions").then((r) => r.regions),
   questionnaire: (region: string) =>
     request<{ questions: Question[]; rules_version: string }>(`/questionnaires/${region}`),
