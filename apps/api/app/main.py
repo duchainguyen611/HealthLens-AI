@@ -1,3 +1,4 @@
+import asyncio
 import logging
 from contextlib import asynccontextmanager
 
@@ -12,7 +13,7 @@ from app.modules.scanner.router import router as scanner_router
 from app.modules.scanner.service import get_store
 from app.modules.symptoms.questions import RULES_VERSION
 from app.modules.voice.router import router as voice_router
-from app.modules.voice.router import tts_status
+from app.modules.voice.router import local_engine, tts_status
 
 logging.basicConfig(level=logging.INFO)
 settings = get_settings()
@@ -21,8 +22,20 @@ settings = get_settings()
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     load_kb()  # fail fast nếu kho kiến thức có entry thiếu nguồn
+    warmup = asyncio.create_task(_warm_up_voice())
     yield
+    warmup.cancel()
     get_store().clear()  # tắt máy chủ = xóa mọi phiên tạm
+
+
+async def _warm_up_voice() -> None:
+    """Nạp model Piper và chạy thử một câu ngắn ở nền — câu đọc đầu tiên của người dùng không phải chờ khởi động."""
+    try:
+        engine = await asyncio.to_thread(local_engine, get_settings())
+        if engine:
+            await engine.synthesize("Xin chào.")
+    except Exception as exc:  # noqa: BLE001 — chỉ là tối ưu, không được làm hỏng khởi động
+        logging.getLogger(__name__).warning("Voice warm-up skipped: %s", type(exc).__name__)
 
 
 app = FastAPI(title="HealthLens AI API", version="0.3.0", lifespan=lifespan)

@@ -84,9 +84,44 @@ export function speakable(text: string): string {
     .trim();
 }
 
+/** WAV im lặng rất ngắn — phát trong lần chạm đầu tiên để trình duyệt điện thoại cho phép tự phát âm thanh sau đó. */
+const SILENT_WAV =
+  "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=";
+
+/** Nếu máy chủ tạo giọng chậm hơn mức này (ví dụ máy chủ miễn phí yếu) -> chuyển sang giọng có sẵn của trình duyệt. */
+const SLOW_SERVER_MS = 6000;
+
+/** Chia câu đọc thành các đoạn ngắn để máy chủ tạo nhanh và phát nối tiếp. */
+export function splitForSpeech(text: string, max = 140): string[] {
+  const sentences = text.match(/[^.!?;]+[.!?;]*/g)?.map((x) => x.trim()).filter(Boolean) ?? [];
+  const out: string[] = [];
+  let cur = "";
+  for (const sentence of sentences) {
+    // Câu quá dài: cắt tiếp theo dấu phẩy.
+    const parts = sentence.length > max ? sentence.split(/(?<=,)\s+/) : [sentence];
+    for (const part of parts) {
+      // Đoạn đầu tiên giữ thật ngắn để bắt đầu đọc sớm nhất.
+      const limit = out.length === 0 ? Math.min(max, 70) : max;
+      if (cur && (cur + " " + part).length > limit) {
+        out.push(cur);
+        cur = part;
+      } else {
+        cur = cur ? `${cur} ${part}` : part;
+      }
+    }
+  }
+  if (cur) out.push(cur);
+  return out;
+}
+
 class Speaker {
   private engine: Promise<VoiceEngine> | null = null;
   private browserVoice: SpeechSynthesisVoice | null = null;
+  /** Giọng tiếng Việt bất kỳ của trình duyệt — dự phòng khi máy chủ quá chậm. */
+  private fallbackVoice: SpeechSynthesisVoice | null = null;
+  private serverSlow = false;
+  private player: HTMLAudioElement | null = null;
+  private unlockInstalled = false;
   private aiAvailable = false;
   private unlimited = false;
   private audio: HTMLAudioElement | null = null;
@@ -106,6 +141,11 @@ class Speaker {
     this.engine ??= (async () => {
       const { natural, any } = await vietnameseBrowserVoices();
       this.browserVoice = null;
+      this.fallbackVoice = any;
+      if (any && this.serverSlow) {
+        this.browserVoice = natural ?? any;
+        return "browser";
+      }
       if (natural) {
         this.browserVoice = natural;
         return "browser";
@@ -153,18 +193,86 @@ class Speaker {
       return "ok";
     }
     if (engine !== "ai") return "failed";
-    try {
-      const url = await api.ttsUrl(spoken.slice(0, 600));
-      if (mySeq !== this.seq) {
-        URL.revokeObjectURL(url);
-        return "superseded";
+    return this.playServer(spoken.slice(0, 600), mySeq);
+  }
+
+  private speakBrowser(text: string, voice: SpeechSynthesisVoice): void {
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = voice.lang;
+    u.voice = voice;
+    window.speechSynthesis.speak(u);
+  }
+
+  /** Một thẻ audio dùng chung, được "mở khóa" ở lần chạm đầu tiên (iOS/Android chặn tự phát nếu không). */
+  private audioEl(): HTMLAudioElement {
+    this.player ??= new Audio();
+    return this.player;
+  }
+
+  /** Gọi sớm (khi trang tải): lần chạm/bấm phím đầu tiên sẽ mở khóa phát âm thanh cho cả phiên. */
+  installUnlock(): void {
+    if (this.unlockInstalled || typeof window === "undefined") return;
+    this.unlockInstalled = true;
+    const unlock = () => {
+      const a = this.audioEl();
+      if (!a.src || a.src === SILENT_WAV) {
+        a.src = SILENT_WAV;
+        void a.play().catch(() => {});
       }
-      this.audioUrl = url;
-      this.audio = new Audio(url);
-      await this.audio.play();
-      return "ok";
+      if (ttsSupported()) window.speechSynthesis.resume();
+      window.removeEventListener("pointerdown", unlock, true);
+      window.removeEventListener("keydown", unlock, true);
+    };
+    window.addEventListener("pointerdown", unlock, true);
+    window.addEventListener("keydown", unlock, true);
+  }
+
+  /** Đọc bằng giọng máy chủ: từng đoạn ngắn, tải trước đoạn kế tiếp trong lúc đang phát. */
+  private async playServer(text: string, mySeq: number): Promise<"ok" | "superseded" | "failed"> {
+    const chunks = splitForSpeech(text);
+    if (!chunks.length) return "failed";
+    const fetchChunk = (t: string) => api.ttsUrl(t);
+    try {
+      // Đoạn đầu: nếu máy chủ quá chậm và máy có giọng tiếng Việt -> đọc bằng trình duyệt ngay.
+      const first = fetchChunk(chunks[0]);
+      const slow = new Promise<"slow">((r) => window.setTimeout(() => r("slow"), SLOW_SERVER_MS));
+      const winner = this.fallbackVoice ? await Promise.race([first, slow]) : await first;
+      if (mySeq !== this.seq) return "superseded";
+      if (winner === "slow" && this.fallbackVoice) {
+        void first.then((u) => URL.revokeObjectURL(u)).catch(() => {});
+        this.serverSlow = true;
+        this.browserVoice = this.fallbackVoice;
+        this.engine = Promise.resolve("browser");
+        this.speakBrowser(text, this.fallbackVoice);
+        return "ok";
+      }
+      let next: Promise<string> | null = chunks.length > 1 ? fetchChunk(chunks[1]) : null;
+      let url = winner as string;
+      for (let i = 0; ; i++) {
+        if (mySeq !== this.seq) {
+          URL.revokeObjectURL(url);
+          return "superseded";
+        }
+        this.audioUrl = url;
+        const a = this.audioEl();
+        a.src = url;
+        this.audio = a;
+        const ended = new Promise<void>((resolve) => {
+          a.onended = () => resolve();
+          a.onerror = () => resolve();
+        });
+        await a.play();
+        if (!next) return "ok";
+        const following = i + 2 < chunks.length ? chunks[i + 2] : null;
+        const nextUrl = await next;
+        next = following ? fetchChunk(following) : null;
+        await ended;
+        URL.revokeObjectURL(url);
+        this.audioUrl = null;
+        url = nextUrl;
+      }
     } catch {
-      // AI bận / hết hạn mức / trình duyệt chặn tự phát âm thanh: báo để giao diện hiện nút thử lại.
+      // Máy chủ bận / trình duyệt chặn tự phát âm thanh: báo để giao diện hiện nút thử lại.
       return mySeq === this.seq ? "failed" : "superseded";
     }
   }
@@ -173,6 +281,10 @@ class Speaker {
     if (bumpSeq) this.seq++;
     if (ttsSupported()) window.speechSynthesis.cancel();
     this.audio?.pause();
+    if (this.audio) {
+      this.audio.onended = null;
+      this.audio.onerror = null;
+    }
     this.audio = null;
     if (this.audioUrl) URL.revokeObjectURL(this.audioUrl);
     this.audioUrl = null;
@@ -182,6 +294,7 @@ class Speaker {
 let speaker: Speaker | null = null;
 export function getSpeaker(): Speaker {
   speaker ??= new Speaker();
+  speaker.installUnlock();
   return speaker;
 }
 
