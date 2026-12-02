@@ -150,7 +150,10 @@ export default function ResultPage() {
                 {r.findings.map((f, i) => <li key={i}>{f.description}{f.location ? ` — ${f.location}` : ""}</li>)}
               </ul>
             ) : (
-              <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">Không có mô tả dấu hiệu từ hình ảnh.</p>
+              <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
+                {r.limitations.find((l) => /AI/.test(l) && /(hết lượt|Không thể phân tích)/.test(l)) ??
+                  "Không có mô tả dấu hiệu từ hình ảnh."}
+              </p>
             )}
           </Card>
 

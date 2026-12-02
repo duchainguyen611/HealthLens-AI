@@ -33,7 +33,12 @@ export function frameSpeech(f: FrameResponse["frame"]): string {
   const conditions = f.possible_conditions.slice(0, 2).map((c) => c.name);
   return join([
     f.observed_issue && `Phát hiện: ${f.observed_issue}`,
-    findings.length ? `Ứng dụng nhìn thấy: ${findings.join("; ")}` : !f.observed_issue && "Chưa mô tả được dấu hiệu từ ảnh",
+    findings.length
+      ? `Ứng dụng nhìn thấy: ${findings.join("; ")}`
+      : !f.observed_issue &&
+        (f.limitations.find((l) => /hết lượt/.test(l))
+          ? "AI nhận diện hình ảnh đã hết lượt miễn phí hôm nay nên chưa phân tích được ảnh"
+          : "Chưa mô tả được dấu hiệu từ ảnh"),
     f.acne && acneSpeech(f.acne),
     conditions.length > 0 && `Có thể là ${conditions.join(" hoặc ")}, chỉ để tham khảo, không phải chẩn đoán`,
     f.visual_concern === "urgent" && `Nên đi khám sớm${f.visual_concern_reason ? `: ${f.visual_concern_reason}` : ""}`,

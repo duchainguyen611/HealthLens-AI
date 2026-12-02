@@ -18,6 +18,11 @@ import type { FaceDetector } from "@mediapipe/tasks-vision";
 const SAMPLE_W = 160;
 const SAMPLE_H = 120;
 const MAX_CAPTURE_SIDE = 1280;
+
+/** Lý do AI không phân tích được ảnh (hết lượt miễn phí, dịch vụ bận…) — máy chủ gửi trong limitations. */
+function aiProblem(f: FrameResponse["frame"]): string | null {
+  return f.limitations.find((l) => /AI/.test(l) && /(hết lượt|Không thể phân tích)/.test(l)) ?? null;
+}
 const TICK_MS = 250;
 const MAX_FRAMES = 5;
 // Sau khi bị từ chối vì sai vùng, chờ một chút để người dùng chỉnh lại trước khi tự quét tiếp.
@@ -538,6 +543,8 @@ function LiveScanner() {
                   </Notice>
                 )}
               </>
+            ) : aiProblem(frame.frame) ? (
+              <Notice tone="warn">{aiProblem(frame.frame)}</Notice>
             ) : (
               <p className="text-sm text-slate-600 dark:text-slate-400">
                 {frame.frame.provider === "mock"
