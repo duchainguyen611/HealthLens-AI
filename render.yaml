@@ -1,0 +1,22 @@
+# Render Blueprint — deploy API FastAPI (web Next.js chạy trên Vercel).
+# Render > New > Blueprint > chọn repo này. Nhập HEALTHLENS_GEMINI_API_KEY khi được hỏi.
+services:
+  - type: web
+    name: healthlens-api
+    runtime: docker
+    dockerfilePath: ./infra/docker/api.Dockerfile
+    dockerContext: .
+    plan: free
+    # Phiên quét nằm trong bộ nhớ -> chỉ chạy 1 instance.
+    numInstances: 1
+    healthCheckPath: /v1/health
+    autoDeploy: true
+    envVars:
+      - key: HEALTHLENS_VISION_PROVIDER
+        value: gemini
+      - key: HEALTHLENS_GEMINI_API_KEY
+        sync: false   # bí mật: nhập trên giao diện Render, không ghi vào git
+      - key: HEALTHLENS_TTS_ENGINE
+        value: auto
+      - key: HEALTHLENS_CORS_ORIGINS
+        value: '["https://web-xi-indol-64.vercel.app"]'

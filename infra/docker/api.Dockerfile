@@ -11,4 +11,6 @@ USER appuser
 # Không lưu dữ liệu: không database, không thư mục ảnh. Phiên quét chỉ nằm trong bộ nhớ.
 ENV HEALTHLENS_PIPER_VOICE_PATH=/app/voices/vi_VN-vais1000-medium.onnx
 EXPOSE 8000
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+# Nền tảng như Render/Railway cấp cổng qua biến PORT; chạy local/Docker compose mặc định 8000.
+# Chỉ 1 worker: phiên quét nằm trong bộ nhớ của tiến trình.
+CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --proxy-headers"]

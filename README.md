@@ -61,6 +61,17 @@ Cấu hình: xem [.env.example](.env.example). Bật Gemini bằng `HEALTHLENS_V
 - Vitest dùng `@rollup/wasm-node` qua `overrides` trong `apps/web/package.json`.
 - Nếu Chromium của Playwright bị chặn: `PW_CHANNEL=msedge npm run e2e`.
 
+## Deploy (web trên Vercel + API trên Render)
+
+API giữ phiên quét trong bộ nhớ và chạy giọng đọc Piper nên cần một server chạy liên tục — **không deploy API lên Vercel**.
+
+1. **API → Render**: Render › New › Blueprint › chọn repo này ([render.yaml](render.yaml)). Nhập `HEALTHLENS_GEMINI_API_KEY`.
+   Docker image tự tải giọng Piper. Kiểm tra: `https://<tên>.onrender.com/v1/health`.
+2. **Web → Vercel**: Root Directory = `apps/web`. Settings › Environment Variables:
+   `HEALTHLENS_API_URL=https://<tên>.onrender.com` (không có `/` cuối), rồi **Redeploy** — địa chỉ API được cố định lúc build.
+
+Gói miễn phí của Render ngủ khi không có truy cập; lần mở đầu mất khoảng 30–60 giây.
+
 ## API
 
 `GET /v1/health` · `GET /v1/regions` · `GET /v1/questionnaires/{region}` · `POST /v1/safety/check` ·
