@@ -41,6 +41,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Prototype — không phải thiết bị y tế, không thay thế chẩn đoán của bác sĩ. Không lưu dữ liệu: kết quả tự xóa sau 30 phút.
           Cấp cứu tại Việt Nam: gọi{" "}
           <a href="tel:115" className="font-semibold text-red-600 underline">115</a>.
+          <p className="mt-2 font-medium text-slate-600 dark:text-slate-400">Made by Nguyễn Đức Hải</p>
         </footer>
       </body>
     </html>
