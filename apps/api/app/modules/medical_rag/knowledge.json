@@ -1,0 +1,989 @@
+{
+  "_note": "BẢN NHÁP. Nội dung tóm lược tổng quát, CHƯA được chuyên gia y tế kiểm duyệt và chưa đối chiếu lại với phiên bản nguồn hiện hành. Không dùng cho người dùng thật trước khi kiểm duyệt (blueprint §10.1).",
+  "version": "kb-0.3.0-draft",
+  "sources": [
+    {
+      "id": "nhs-acne",
+      "title": "Acne",
+      "publisher": "NHS",
+      "url": "https://www.nhs.uk/conditions/acne/",
+      "review_status": "draft_unreviewed",
+      "last_checked": null
+    },
+    {
+      "id": "nhs-cuts",
+      "title": "Cuts and grazes",
+      "publisher": "NHS",
+      "url": "https://www.nhs.uk/conditions/cuts-and-grazes/",
+      "review_status": "draft_unreviewed",
+      "last_checked": null
+    },
+    {
+      "id": "nhs-contact-dermatitis",
+      "title": "Contact dermatitis",
+      "publisher": "NHS",
+      "url": "https://www.nhs.uk/conditions/contact-dermatitis/",
+      "review_status": "draft_unreviewed",
+      "last_checked": null
+    },
+    {
+      "id": "nhs-first-aid",
+      "title": "First aid",
+      "publisher": "NHS",
+      "url": "https://www.nhs.uk/conditions/first-aid/",
+      "review_status": "draft_unreviewed",
+      "last_checked": null
+    },
+    {
+      "id": "medlineplus-wounds",
+      "title": "Wounds and Injuries",
+      "publisher": "MedlinePlus (NIH)",
+      "url": "https://medlineplus.gov/woundsandinjuries.html",
+      "review_status": "draft_unreviewed",
+      "last_checked": null
+    },
+    {
+      "id": "medlineplus-skin",
+      "title": "Skin Conditions",
+      "publisher": "MedlinePlus (NIH)",
+      "url": "https://medlineplus.gov/skinconditions.html",
+      "review_status": "draft_unreviewed",
+      "last_checked": null
+    },
+    {
+      "id": "medlineplus-sleep",
+      "title": "Healthy Sleep",
+      "publisher": "MedlinePlus (NIH)",
+      "url": "https://medlineplus.gov/healthysleep.html",
+      "review_status": "draft_unreviewed",
+      "last_checked": null
+    },
+    {
+      "id": "who-diet",
+      "title": "Healthy diet (fact sheet)",
+      "publisher": "WHO",
+      "url": "https://www.who.int/news-room/fact-sheets/detail/healthy-diet",
+      "review_status": "draft_unreviewed",
+      "last_checked": null
+    },
+    {
+      "id": "nhs-conjunctivitis",
+      "title": "Conjunctivitis",
+      "publisher": "NHS",
+      "url": "https://www.nhs.uk/conditions/conjunctivitis/",
+      "review_status": "draft_unreviewed",
+      "last_checked": null
+    },
+    {
+      "id": "nhs-stye",
+      "title": "Stye",
+      "publisher": "NHS",
+      "url": "https://www.nhs.uk/conditions/stye/",
+      "review_status": "draft_unreviewed",
+      "last_checked": null
+    },
+    {
+      "id": "nhs-red-eye",
+      "title": "Red eye",
+      "publisher": "NHS",
+      "url": "https://www.nhs.uk/conditions/red-eye/",
+      "review_status": "draft_unreviewed",
+      "last_checked": null
+    },
+    {
+      "id": "medlineplus-eye-injuries",
+      "title": "Eye Injuries",
+      "publisher": "MedlinePlus (NIH)",
+      "url": "https://medlineplus.gov/eyeinjuries.html",
+      "review_status": "draft_unreviewed",
+      "last_checked": null
+    },
+    {
+      "id": "nhs-mouth-ulcers",
+      "title": "Mouth ulcers",
+      "publisher": "NHS",
+      "url": "https://www.nhs.uk/conditions/mouth-ulcers/",
+      "review_status": "draft_unreviewed",
+      "last_checked": null
+    },
+    {
+      "id": "nhs-toothache",
+      "title": "Toothache",
+      "publisher": "NHS",
+      "url": "https://www.nhs.uk/conditions/toothache/",
+      "review_status": "draft_unreviewed",
+      "last_checked": null
+    },
+    {
+      "id": "nhs-gum-disease",
+      "title": "Gum disease",
+      "publisher": "NHS",
+      "url": "https://www.nhs.uk/conditions/gum-disease/",
+      "review_status": "draft_unreviewed",
+      "last_checked": null
+    },
+    {
+      "id": "nhs-knocked-out-tooth",
+      "title": "Broken or knocked-out tooth",
+      "publisher": "NHS",
+      "url": "https://www.nhs.uk/conditions/broken-or-knocked-out-tooth/",
+      "review_status": "draft_unreviewed",
+      "last_checked": null
+    },
+    {
+      "id": "nhs-dandruff",
+      "title": "Dandruff",
+      "publisher": "NHS",
+      "url": "https://www.nhs.uk/conditions/dandruff/",
+      "review_status": "draft_unreviewed",
+      "last_checked": null
+    },
+    {
+      "id": "nhs-hair-loss",
+      "title": "Hair loss",
+      "publisher": "NHS",
+      "url": "https://www.nhs.uk/conditions/hair-loss/",
+      "review_status": "draft_unreviewed",
+      "last_checked": null
+    },
+    {
+      "id": "nhs-head-lice",
+      "title": "Head lice and nits",
+      "publisher": "NHS",
+      "url": "https://www.nhs.uk/conditions/head-lice-and-nits/",
+      "review_status": "draft_unreviewed",
+      "last_checked": null
+    },
+    {
+      "id": "nhs-fungal-nail",
+      "title": "Fungal nail infection",
+      "publisher": "NHS",
+      "url": "https://www.nhs.uk/conditions/fungal-nail-infection/",
+      "review_status": "draft_unreviewed",
+      "last_checked": null
+    },
+    {
+      "id": "medlineplus-nails",
+      "title": "Nail Diseases",
+      "publisher": "MedlinePlus (NIH)",
+      "url": "https://medlineplus.gov/naildiseases.html",
+      "review_status": "draft_unreviewed",
+      "last_checked": null
+    },
+    {
+      "id": "nhs-sprains",
+      "title": "Sprains and strains",
+      "publisher": "NHS",
+      "url": "https://www.nhs.uk/conditions/sprains-and-strains/",
+      "review_status": "draft_unreviewed",
+      "last_checked": null
+    },
+    {
+      "id": "medlineplus-bruises",
+      "title": "Bruises",
+      "publisher": "MedlinePlus (NIH)",
+      "url": "https://medlineplus.gov/bruises.html",
+      "review_status": "draft_unreviewed",
+      "last_checked": null
+    },
+    {
+      "id": "nhs-dvt",
+      "title": "Deep vein thrombosis (DVT)",
+      "publisher": "NHS",
+      "url": "https://www.nhs.uk/conditions/deep-vein-thrombosis-dvt/",
+      "review_status": "draft_unreviewed",
+      "last_checked": null
+    },
+    {
+      "id": "nhs-moles",
+      "title": "Moles",
+      "publisher": "NHS",
+      "url": "https://www.nhs.uk/conditions/moles/",
+      "review_status": "draft_unreviewed",
+      "last_checked": null
+    }
+  ],
+  "entries": [
+    {
+      "id": "emergency-bleeding",
+      "regions": [
+        "wound"
+      ],
+      "triggers": [],
+      "require_flags": [
+        "answer:bleeding",
+        "text:chay_mau_nhieu",
+        "text:mau_khong_cam"
+      ],
+      "levels": [
+        "5"
+      ],
+      "care": {
+        "first_aid": [
+          "Gọi 115 hoặc nhờ người xung quanh gọi ngay.",
+          "Ép chặt trực tiếp và liên tục lên vết thương bằng vải/gạc sạch; nếu thấm máu, đặt thêm lớp mới lên trên, không gỡ lớp cũ.",
+          "Nếu có thể và không gây đau thêm, nâng vùng bị thương cao hơn tim trong lúc chờ trợ giúp."
+        ]
+      },
+      "sources": [
+        "nhs-first-aid"
+      ]
+    },
+    {
+      "id": "emergency-general",
+      "regions": [
+        "face",
+        "skin",
+        "wound",
+        "eye",
+        "mouth",
+        "teeth",
+        "scalp",
+        "nails",
+        "limbs",
+        "mole"
+      ],
+      "triggers": [],
+      "levels": [
+        "5"
+      ],
+      "care": {
+        "first_aid": [
+          "Tìm trợ giúp cấp cứu ngay: tại Việt Nam gọi 115 hoặc đến cơ sở y tế gần nhất.",
+          "Không chờ kết quả từ ứng dụng; ở cạnh người bệnh và theo dõi nhịp thở cho tới khi có trợ giúp."
+        ]
+      },
+      "sources": [
+        "nhs-first-aid"
+      ]
+    },
+    {
+      "id": "acne-basic",
+      "regions": [
+        "face",
+        "skin"
+      ],
+      "triggers": [
+        "mun",
+        "trung ca",
+        "acne",
+        "nhan mun"
+      ],
+      "levels": [
+        "1",
+        "2",
+        "3",
+        "UNKNOWN"
+      ],
+      "care": {
+        "skin_care": [
+          "Rửa vùng da bị mụn nhẹ nhàng tối đa khoảng 2 lần mỗi ngày bằng sản phẩm dịu nhẹ, nước ấm.",
+          "Tránh nặn hoặc cạy mụn vì có thể làm viêm nặng hơn và để lại sẹo.",
+          "Ưu tiên mỹ phẩm, kem chống nắng ghi \"non-comedogenic\" (không gây bít tắc lỗ chân lông); tẩy trang trước khi ngủ."
+        ],
+        "nutrition": [
+          "Bằng chứng về vai trò của từng loại thực phẩm với mụn còn hạn chế; nên duy trì chế độ ăn cân bằng thay vì kiêng khem cực đoan."
+        ]
+      },
+      "medication_information": [
+        {
+          "text": "Một số sản phẩm không kê đơn chứa benzoyl peroxide hoặc salicylic acid có thể được dùng cho mụn nhẹ.",
+          "caution": "Hỏi dược sĩ trước khi dùng, nhất là khi đang mang thai/cho con bú hoặc da nhạy cảm. Thử trên vùng nhỏ; có thể gây khô, kích ứng. Ứng dụng không kê đơn."
+        }
+      ],
+      "watch_for": [
+        "Mụn đau sâu dưới da, để lại sẹo hoặc thâm kéo dài.",
+        "Không cải thiện sau vài tháng tự chăm sóc.",
+        "Mụn ảnh hưởng nhiều đến tâm lý."
+      ],
+      "sources": [
+        "nhs-acne"
+      ]
+    },
+    {
+      "id": "irritation-basic",
+      "regions": [
+        "face",
+        "skin"
+      ],
+      "triggers": [
+        "kich ung",
+        "ngua",
+        "do da",
+        "phat ban",
+        "viem da",
+        "cham"
+      ],
+      "levels": [
+        "1",
+        "2",
+        "3",
+        "UNKNOWN"
+      ],
+      "care": {
+        "skin_care": [
+          "Nếu nghi do sản phẩm mới, tạm ngừng sản phẩm đó và rửa vùng da bằng nước sạch.",
+          "Hạn chế gãi; giữ móng tay ngắn để tránh trầy xước da.",
+          "Có thể dùng kem dưỡng ẩm không mùi để giảm khô da."
+        ]
+      },
+      "watch_for": [
+        "Phát ban lan rộng, phồng rộp, hoặc kèm sưng môi/mặt, khó thở (cấp cứu).",
+        "Không đỡ sau khi tránh tác nhân nghi ngờ khoảng 1–2 tuần."
+      ],
+      "sources": [
+        "nhs-contact-dermatitis"
+      ]
+    },
+    {
+      "id": "minor-wound",
+      "regions": [
+        "wound"
+      ],
+      "triggers": [],
+      "levels": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "UNKNOWN"
+      ],
+      "care": {
+        "first_aid": [
+          "Rửa tay trước khi chăm sóc vết thương.",
+          "Làm sạch vết thương nhỏ bằng nước sạch; ép nhẹ bằng gạc sạch nếu còn rỉ máu.",
+          "Che bằng băng/gạc sạch và thay khi bị ướt hoặc bẩn.",
+          "Không tự dùng kháng sinh uống. Hỏi nhân viên y tế về tiêm phòng uốn ván nếu vết thương bẩn và bạn không chắc lịch tiêm."
+        ]
+      },
+      "watch_for": [
+        "Đỏ lan rộng, sưng, nóng, đau tăng hoặc chảy mủ (nghi nhiễm trùng).",
+        "Sốt, ớn lạnh, mệt lả.",
+        "Vết thương không lành sau khoảng 1–2 tuần."
+      ],
+      "sources": [
+        "nhs-cuts",
+        "medlineplus-wounds"
+      ]
+    },
+    {
+      "id": "skin-general",
+      "regions": [
+        "face",
+        "skin",
+        "wound"
+      ],
+      "triggers": [],
+      "levels": [
+        "1",
+        "2",
+        "3",
+        "UNKNOWN"
+      ],
+      "care": {
+        "lifestyle": [
+          "Giữ vùng tổn thương sạch, khô; hạn chế chạm tay vào.",
+          "Chụp lại ảnh trong điều kiện ánh sáng và góc tương tự sau vài ngày để tự theo dõi diễn tiến."
+        ]
+      },
+      "sources": [
+        "medlineplus-skin"
+      ]
+    },
+    {
+      "id": "nutrition-general",
+      "regions": [
+        "face",
+        "skin",
+        "wound",
+        "eye",
+        "mouth",
+        "teeth",
+        "scalp",
+        "nails",
+        "limbs",
+        "mole"
+      ],
+      "triggers": [],
+      "levels": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "UNKNOWN"
+      ],
+      "care": {
+        "nutrition": [
+          "Ăn uống cân bằng với rau, trái cây, ngũ cốc nguyên hạt và đủ chất đạm; uống đủ nước.",
+          "Hạn chế đường tự do, muối và chất béo không lành mạnh."
+        ]
+      },
+      "sources": [
+        "who-diet"
+      ]
+    },
+    {
+      "id": "sleep-general",
+      "regions": [
+        "face",
+        "skin",
+        "wound",
+        "eye",
+        "mouth",
+        "teeth",
+        "scalp",
+        "nails",
+        "limbs",
+        "mole"
+      ],
+      "triggers": [],
+      "levels": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "UNKNOWN"
+      ],
+      "care": {
+        "sleep": [
+          "Người trưởng thành thường cần khoảng 7–9 giờ ngủ mỗi đêm; trẻ em và thanh thiếu niên cần nhiều hơn.",
+          "Giữ giờ đi ngủ và thức dậy ổn định, hạn chế màn hình trước khi ngủ."
+        ]
+      },
+      "sources": [
+        "medlineplus-sleep"
+      ]
+    },
+    {
+      "id": "eye-chemical",
+      "regions": [
+        "eye"
+      ],
+      "triggers": [],
+      "require_flags": [
+        "answer:eye_chemical"
+      ],
+      "levels": [
+        "5"
+      ],
+      "care": {
+        "first_aid": [
+          "Rửa mắt ngay dưới vòi nước sạch chảy nhẹ, liên tục ít nhất 15–20 phút; banh mí mắt trong lúc rửa.",
+          "Tháo kính áp tròng nếu tháo dễ dàng.",
+          "Sau khi rửa, gọi 115 hoặc đến cơ sở cấp cứu; mang theo bao bì hóa chất nếu có."
+        ]
+      },
+      "sources": [
+        "medlineplus-eye-injuries"
+      ]
+    },
+    {
+      "id": "eye-injury",
+      "regions": [
+        "eye"
+      ],
+      "triggers": [],
+      "require_flags": [
+        "answer:eye_injury"
+      ],
+      "levels": [
+        "5"
+      ],
+      "care": {
+        "first_aid": [
+          "Không dụi mắt, không ấn lên mắt, không tự lấy vật găm vào mắt.",
+          "Che nhẹ mắt bằng vật cứng sạch (ví dụ đáy cốc giấy) và đi cấp cứu mắt ngay."
+        ]
+      },
+      "sources": [
+        "medlineplus-eye-injuries"
+      ]
+    },
+    {
+      "id": "eye-general",
+      "regions": [
+        "eye"
+      ],
+      "triggers": [],
+      "levels": [
+        "1",
+        "2",
+        "3",
+        "UNKNOWN"
+      ],
+      "care": {
+        "self_care": [
+          "Không dụi mắt; rửa tay trước và sau khi chạm vào vùng mắt.",
+          "Tạm ngừng đeo kính áp tròng và trang điểm mắt cho đến khi mắt hết đỏ.",
+          "Không dùng chung khăn mặt, gối."
+        ]
+      },
+      "watch_for": [
+        "Đau mắt nhiều, nhìn mờ hoặc sợ ánh sáng",
+        "Mắt đỏ kèm đau đầu dữ dội hoặc buồn nôn",
+        "Không cải thiện sau khoảng 1–2 tuần"
+      ],
+      "sources": [
+        "nhs-red-eye",
+        "nhs-conjunctivitis"
+      ]
+    },
+    {
+      "id": "eye-stye",
+      "regions": [
+        "eye"
+      ],
+      "triggers": [
+        "leo",
+        "chap",
+        "stye"
+      ],
+      "levels": [
+        "1",
+        "2",
+        "3",
+        "UNKNOWN"
+      ],
+      "care": {
+        "self_care": [
+          "Chườm ấm nhẹ lên mí mắt 5–10 phút, vài lần mỗi ngày.",
+          "Không nặn hoặc chích mụn lẹo."
+        ]
+      },
+      "watch_for": [
+        "Sưng lan rộng quanh mắt, mí đỏ căng, sốt"
+      ],
+      "sources": [
+        "nhs-stye"
+      ]
+    },
+    {
+      "id": "eye-conjunctivitis",
+      "regions": [
+        "eye"
+      ],
+      "triggers": [
+        "ket mac",
+        "do mat",
+        "ghen",
+        "dich mat"
+      ],
+      "levels": [
+        "1",
+        "2",
+        "3",
+        "UNKNOWN"
+      ],
+      "care": {
+        "self_care": [
+          "Lau ghèn bằng bông sạch nhúng nước đun sôi để nguội, mỗi bên mắt dùng một miếng riêng."
+        ]
+      },
+      "sources": [
+        "nhs-conjunctivitis"
+      ]
+    },
+    {
+      "id": "mouth-general",
+      "regions": [
+        "mouth"
+      ],
+      "triggers": [],
+      "levels": [
+        "1",
+        "2",
+        "3",
+        "UNKNOWN"
+      ],
+      "care": {
+        "self_care": [
+          "Súc miệng bằng nước muối loãng ấm; chải răng nhẹ nhàng bằng bàn chải lông mềm."
+        ],
+        "nutrition": [
+          "Khi có vết loét, tránh đồ ăn quá cay, chua, mặn, nóng hoặc cứng."
+        ]
+      },
+      "watch_for": [
+        "Vết loét kéo dài trên 3 tuần",
+        "Loét tái phát nhiều lần, kèm sốt hoặc sụt cân",
+        "Mảng trắng hoặc đỏ không chùi được"
+      ],
+      "sources": [
+        "nhs-mouth-ulcers"
+      ]
+    },
+    {
+      "id": "teeth-knocked",
+      "regions": [
+        "teeth"
+      ],
+      "triggers": [],
+      "require_flags": [
+        "answer:tooth_knocked"
+      ],
+      "levels": [
+        "4"
+      ],
+      "care": {
+        "first_aid": [
+          "Cầm răng ở phần thân răng (phần trắng), không chạm vào chân răng.",
+          "Nếu răng bẩn, rửa nhẹ trong sữa vài giây, không chà.",
+          "Giữ răng trong sữa hoặc trong miệng (cạnh má) và đến nha sĩ ngay, tốt nhất trong vòng 1 giờ."
+        ]
+      },
+      "sources": [
+        "nhs-knocked-out-tooth"
+      ]
+    },
+    {
+      "id": "teeth-general",
+      "regions": [
+        "teeth"
+      ],
+      "triggers": [],
+      "levels": [
+        "1",
+        "2",
+        "3",
+        "UNKNOWN",
+        "4"
+      ],
+      "care": {
+        "self_care": [
+          "Chải răng 2 lần mỗi ngày bằng kem có fluor, làm sạch kẽ răng bằng chỉ nha khoa.",
+          "Hạn chế đồ ngọt và nước uống có đường, nhất là giữa các bữa."
+        ]
+      },
+      "watch_for": [
+        "Sưng mặt hoặc hàm, sốt",
+        "Đau răng kéo dài trên 2 ngày",
+        "Chảy máu nướu kéo dài, răng lung lay"
+      ],
+      "sources": [
+        "nhs-toothache",
+        "nhs-gum-disease"
+      ]
+    },
+    {
+      "id": "scalp-general",
+      "regions": [
+        "scalp"
+      ],
+      "triggers": [],
+      "levels": [
+        "1",
+        "2",
+        "3",
+        "UNKNOWN"
+      ],
+      "care": {
+        "self_care": [
+          "Gội đầu đều đặn bằng dầu gội dịu nhẹ; tránh gãi mạnh làm trầy da đầu."
+        ]
+      },
+      "watch_for": [
+        "Da đầu đỏ, đau, chảy dịch hoặc có mủ",
+        "Rụng tóc thành mảng hoặc đột ngột"
+      ],
+      "sources": [
+        "nhs-dandruff",
+        "nhs-hair-loss"
+      ]
+    },
+    {
+      "id": "scalp-dandruff",
+      "regions": [
+        "scalp"
+      ],
+      "triggers": [
+        "gau",
+        "vay",
+        "bong troc"
+      ],
+      "levels": [
+        "1",
+        "2",
+        "3",
+        "UNKNOWN"
+      ],
+      "care": {
+        "self_care": [
+          "Có thể thử dầu gội trị gàu không kê đơn, dùng theo hướng dẫn trên bao bì trong vài tuần."
+        ]
+      },
+      "sources": [
+        "nhs-dandruff"
+      ]
+    },
+    {
+      "id": "scalp-lice",
+      "regions": [
+        "scalp"
+      ],
+      "triggers": [
+        "chay",
+        "trung chay"
+      ],
+      "levels": [
+        "1",
+        "2",
+        "3",
+        "UNKNOWN"
+      ],
+      "care": {
+        "self_care": [
+          "Chải tóc ướt (có dầu xả) bằng lược chải chấy răng dày, lặp lại vài lần trong khoảng 2 tuần.",
+          "Kiểm tra người trong gia đình; không cần cắt tóc."
+        ]
+      },
+      "sources": [
+        "nhs-head-lice"
+      ]
+    },
+    {
+      "id": "nails-general",
+      "regions": [
+        "nails"
+      ],
+      "triggers": [],
+      "levels": [
+        "1",
+        "2",
+        "3",
+        "UNKNOWN"
+      ],
+      "care": {
+        "self_care": [
+          "Giữ móng ngắn, sạch và khô; lau khô kỹ kẽ ngón sau khi tắm.",
+          "Không dùng chung bấm móng, khăn, giày dép."
+        ]
+      },
+      "watch_for": [
+        "Vệt sẫm màu mới trên móng hoặc lan ra da",
+        "Sưng đỏ, đau, có mủ quanh móng",
+        "Móng thay đổi ở người tiểu đường"
+      ],
+      "sources": [
+        "medlineplus-nails"
+      ]
+    },
+    {
+      "id": "nails-fungal",
+      "regions": [
+        "nails"
+      ],
+      "triggers": [
+        "nam",
+        "day mong",
+        "vang mong",
+        "mun mong"
+      ],
+      "levels": [
+        "1",
+        "2",
+        "3",
+        "UNKNOWN"
+      ],
+      "medication_information": [
+        {
+          "text": "Một số thuốc bôi hoặc sơn móng trị nấm không kê đơn có thể dùng cho nấm móng nhẹ; thời gian dùng thường kéo dài nhiều tháng.",
+          "caution": "Hỏi dược sĩ trước khi dùng, nhất là khi bị tiểu đường, đang mang thai hoặc nấm nhiều móng. Ứng dụng không kê đơn."
+        }
+      ],
+      "sources": [
+        "nhs-fungal-nail"
+      ]
+    },
+    {
+      "id": "limbs-general",
+      "regions": [
+        "limbs"
+      ],
+      "triggers": [],
+      "levels": [
+        "1",
+        "2",
+        "3",
+        "UNKNOWN",
+        "4"
+      ],
+      "care": {
+        "first_aid": [
+          "Với bong gân hoặc bầm tím mới: nghỉ ngơi, chườm lạnh (đá bọc khăn) 15–20 phút mỗi 2–3 giờ trong 2–3 ngày đầu, kê cao tay/chân.",
+          "Không xoa bóp mạnh hoặc chườm nóng vùng sưng mới trong 2–3 ngày đầu."
+        ]
+      },
+      "watch_for": [
+        "Không cử động hoặc không chịu được sức nặng",
+        "Tê bì, lạnh, tái hoặc tím",
+        "Một bên bắp chân sưng đau không rõ nguyên nhân",
+        "Không đỡ sau khoảng 1 tuần"
+      ],
+      "sources": [
+        "nhs-sprains",
+        "medlineplus-bruises"
+      ]
+    },
+    {
+      "id": "limbs-dvt",
+      "regions": [
+        "limbs"
+      ],
+      "triggers": [],
+      "require_flags": [
+        "answer:calf_swelling"
+      ],
+      "levels": [
+        "4",
+        "5"
+      ],
+      "care": {
+        "first_aid": [
+          "Không xoa bóp chân đang sưng đau; đi khám khẩn trong hôm nay.",
+          "Gọi 115 ngay nếu kèm khó thở, đau ngực hoặc ho ra máu."
+        ]
+      },
+      "sources": [
+        "nhs-dvt"
+      ]
+    },
+    {
+      "id": "mole-general",
+      "regions": [
+        "mole"
+      ],
+      "triggers": [],
+      "levels": [
+        "1",
+        "2",
+        "3",
+        "UNKNOWN"
+      ],
+      "care": {
+        "self_care": [
+          "Chụp ảnh nốt định kỳ với cùng ánh sáng, khoảng cách và một vật làm thước đo để tự theo dõi thay đổi.",
+          "Chống nắng: che chắn, dùng kem chống nắng, tránh nắng gắt giữa trưa."
+        ]
+      },
+      "watch_for": [
+        "Hình dạng không đối xứng, bờ nham nhở",
+        "Nhiều màu hoặc màu thay đổi",
+        "To ra, nổi gồ, ngứa, chảy máu hoặc đóng vảy",
+        "Nốt mới xuất hiện ở người lớn tuổi"
+      ],
+      "sources": [
+        "nhs-moles"
+      ]
+    },
+    {
+      "id": "acne-comedones",
+      "regions": [
+        "face",
+        "skin"
+      ],
+      "triggers": [
+        "nhan mun",
+        "dau den",
+        "dau trang"
+      ],
+      "levels": [
+        "1",
+        "2",
+        "3",
+        "UNKNOWN"
+      ],
+      "care": {
+        "skin_care": [
+          "Với nhân mụn: làm sạch nhẹ nhàng, không dùng tay hoặc dụng cụ để nặn.",
+          "Tránh kem dưỡng, kem nền quá nhiều dầu; tẩy trang kỹ mỗi tối."
+        ]
+      },
+      "sources": [
+        "nhs-acne"
+      ]
+    },
+    {
+      "id": "acne-inflamed",
+      "regions": [
+        "face",
+        "skin"
+      ],
+      "triggers": [
+        "san do",
+        "mun mu",
+        "mun viem"
+      ],
+      "levels": [
+        "1",
+        "2",
+        "3",
+        "UNKNOWN"
+      ],
+      "care": {
+        "skin_care": [
+          "Không nặn sẩn đỏ hoặc mụn mủ — dễ làm viêm lan và để lại thâm, sẹo.",
+          "Thay vỏ gối, khăn mặt thường xuyên; giữ điện thoại và tóc sạch, tránh chạm tay lên mặt."
+        ]
+      },
+      "watch_for": [
+        "Mụn to, sâu, đau dưới da",
+        "Mụn lan rộng hoặc kèm sốt"
+      ],
+      "sources": [
+        "nhs-acne"
+      ]
+    },
+    {
+      "id": "acne-severe",
+      "regions": [
+        "face",
+        "skin"
+      ],
+      "triggers": [
+        "not/nang",
+        "not nang",
+        "mun nang"
+      ],
+      "levels": [
+        "2",
+        "3",
+        "UNKNOWN"
+      ],
+      "care": {
+        "skin_care": [
+          "Mụn nốt/nang thường cần thuốc theo đơn của bác sĩ da liễu; tự điều trị kéo dài dễ để lại sẹo.",
+          "Không tự chích, nặn hoặc đắp các loại lá, mẹo dân gian lên nốt mụn."
+        ]
+      },
+      "sources": [
+        "nhs-acne"
+      ]
+    },
+    {
+      "id": "acne-marks",
+      "regions": [
+        "face",
+        "skin"
+      ],
+      "triggers": [
+        "tham",
+        "seo"
+      ],
+      "levels": [
+        "1",
+        "2",
+        "3",
+        "UNKNOWN"
+      ],
+      "care": {
+        "skin_care": [
+          "Chống nắng hằng ngày (kem chống nắng phổ rộng, che chắn) để thâm sau mụn mờ nhanh hơn.",
+          "Sẹo lõm/lồi không tự hết — bác sĩ da liễu có thể tư vấn các phương pháp điều trị phù hợp."
+        ]
+      },
+      "sources": [
+        "nhs-acne"
+      ]
+    }
+  ]
+}

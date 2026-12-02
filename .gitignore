@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+node_modules/
+.next/
+*.tsbuildinfo
+next-env.d.ts
+.venv/
+__pycache__/
+.pytest_cache/
+*.db
+*.sqlite
+**/public/mediapipe/
+test-results/
+playwright-report/
+.next-e2e/
+data/

@@ -1,0 +1,42 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-50: #effcfa;
+  --color-brand-100: #c8f5ee;
+  --color-brand-200: #92eadd;
+  --color-brand-400: #2dc9b6;
+  --color-brand-500: #14ad9c;
+  --color-brand-600: #0d8b7f;
+  --color-brand-700: #0f6f67;
+  --color-brand-800: #115954;
+  --color-brand-900: #123f3c;
+  --font-sans: "Be Vietnam Pro", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+:root {
+  color-scheme: light dark;
+}
+
+body {
+  @apply bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100;
+}
+
+@keyframes scanline {
+  0% { transform: translateY(0); opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translateY(var(--scan-h, 300px)); opacity: 0; }
+}
+
+.scanline {
+  animation: scanline 2.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scanline { animation: none; display: none; }
+}
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: white; color: black; }
+}

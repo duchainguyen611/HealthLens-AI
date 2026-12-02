@@ -1,0 +1,20 @@
+services:
+  api:
+    build: { context: ., dockerfile: infra/docker/api.Dockerfile }
+    environment:
+      HEALTHLENS_CORS_ORIGINS: '["http://localhost:3000"]'
+      HEALTHLENS_VISION_PROVIDER: ${HEALTHLENS_VISION_PROVIDER:-mock}
+      HEALTHLENS_GEMINI_API_KEY: ${HEALTHLENS_GEMINI_API_KEY:-}
+    # Không có database, không volume: phiên quét chỉ nằm trong bộ nhớ và tự xóa.
+    read_only: true
+    tmpfs: [/tmp]
+    ports: ["8000:8000"]
+
+  web:
+    build:
+      context: .
+      dockerfile: infra/docker/web.Dockerfile
+      args:
+        HEALTHLENS_API_URL: "http://api:8000"
+    depends_on: [api]
+    ports: ["3000:3000"]

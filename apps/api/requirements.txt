@@ -1,0 +1,9 @@
+fastapi>=0.115,<1.0
+uvicorn[standard]>=0.30
+pydantic>=2.7,<3
+pydantic-settings>=2.3
+python-multipart>=0.0.9
+httpx>=0.27
+pillow>=10.3
+# Giọng đọc tiếng Việt offline (GPL-3.0). Tải giọng: python -m piper.download_voices --download-dir data/voices vi_VN-vais1000-medium
+piper-tts>=1.8
