@@ -25,12 +25,14 @@ class Settings(BaseSettings):
     gemini_model: str = "gemini-3.8-flash"
     # Dùng khi model chính quá tải (503/429), hết thời gian chờ hoặc không còn khả dụng.
     # Mỗi model có hạn mức miễn phí riêng. Không dùng bản "lite": hay bỏ sót dấu hiệu (trả "bình thường" sai).
-    gemini_fallback_models: list[str] = ["gemini-3.7-flash", "gemini-3.5-flash"]
+    # Model hết hạn mức ngày bị bỏ qua tới giờ Google reset, rồi tự quay lại model chính (xem gemini.py).
+    gemini_fallback_models: list[str] = ["gemini-3.7-flash", "gemini-3.5-flash", "gemini-3.6-flash", "gemini-3-flash-preview"]
     gemini_thinking_level: str | None = "low"
-    # Thời gian chờ tối đa cho MỖI model trong chuỗi.
-    gemini_timeout_s: float = 30.0
+    # Thời gian chờ tối đa cho MỖI model trong chuỗi (429/503 trả về ngay nên chủ yếu áp cho model treo).
+    gemini_timeout_s: float = 20.0
     # Tổng thời gian cho cả chuỗi dự phòng — người dùng không phải chờ quá lâu cho một khung hình.
-    gemini_total_budget_s: float = 50.0
+    # Phải nhỏ hơn proxyTimeout của web (apps/web/next.config.ts, 70 s).
+    gemini_total_budget_s: float = 60.0
 
     # ---- Giọng đọc tiếng Việt ----
     tts_enabled: bool = True

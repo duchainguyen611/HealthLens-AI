@@ -181,3 +181,46 @@ def test_all_models_out_of_quota_says_so(client, headers, monkeypatch):
         assert frame["no_abnormality_seen"] is False
     finally:
         app.dependency_overrides.clear()
+
+
+def test_exhausted_model_skipped_until_quota_resets(client, headers, monkeypatch):
+    calls = []
+    exhausted = {"primary-model"}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        model = request.url.path.split("/")[-1].split(":")[0]
+        calls.append(model)
+        if model in exhausted:
+            return httpx.Response(429, json={"error": {"status": "RESOURCE_EXHAUSTED", "details": [
+                {"@type": "type.googleapis.com/google.rpc.RetryInfo", "retryDelay": "3600s"}]}})
+        payload = {"region_visible": True, "image_quality": "adequate", "findings": [],
+                   "possible_conditions": [], "limitations": [], "visual_concern": "none"}
+        return httpx.Response(200, json={"candidates": [{"content": {"parts": [{"text": json.dumps(payload)}]}}]})
+
+    transport = httpx.MockTransport(handler)
+    real = httpx.AsyncClient
+    monkeypatch.setattr(gemini.httpx, "AsyncClient", lambda **kw: real(transport=transport, **kw))
+    now = [1_000_000.0]
+    monkeypatch.setattr(gemini.time, "time", lambda: now[0])
+    base = get_settings()
+    app.dependency_overrides[get_settings] = lambda: Settings(**{
+        **base.model_dump(), "vision_provider": "gemini", "gemini_api_key": "test-key",
+        "gemini_model": "primary-model", "gemini_fallback_models": ["backup-model"]})
+    try:
+        _scan_with_frame(client, headers)
+        assert calls == ["primary-model", "backup-model"]
+
+        # Còn trong thời gian chờ reset: không gọi lại model chính.
+        calls.clear()
+        now[0] += 1800
+        _scan_with_frame(client, headers)
+        assert calls == ["backup-model"]
+
+        # Đã qua giờ reset: model chính được dùng lại trước tiên.
+        calls.clear()
+        exhausted.clear()
+        now[0] += 1801
+        _scan_with_frame(client, headers)
+        assert calls == ["primary-model"]
+    finally:
+        app.dependency_overrides.clear()

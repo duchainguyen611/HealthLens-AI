@@ -159,6 +159,40 @@ def _system_prompt(region: str, region_label: str) -> str:
 # Lỗi tạm thời -> thử model tiếp theo trong chuỗi dự phòng.
 _RETRYABLE = {429, 500, 502, 503, 504}
 
+# Model hết hạn mức (429) -> bỏ qua đến khi Google reset, khỏi tốn một lượt gọi hỏng mỗi khung hình.
+# Google trả RetryInfo.retryDelay = thời gian tới lúc reset (theo ngày: tới nửa đêm giờ Thái Bình Dương).
+# Hết thời gian này, model chính (ví dụ gemini-3.8-flash) tự được dùng lại trước tiên.
+# Dùng chung cho cả tiến trình vì provider có thể được tạo lại mỗi request.
+_DEFAULT_COOLDOWN_S = 60.0
+_MAX_COOLDOWN_S = 25 * 3600.0
+_exhausted_until: dict[str, float] = {}
+
+
+def _retry_delay_s(resp: httpx.Response) -> float:
+    try:
+        for detail in resp.json()["error"].get("details", []):
+            if detail.get("@type", "").endswith("RetryInfo"):
+                return min(float(str(detail["retryDelay"]).rstrip("s")), _MAX_COOLDOWN_S)
+    except (ValueError, KeyError, TypeError, AttributeError):
+        pass
+    return _DEFAULT_COOLDOWN_S
+
+
+def _mark_exhausted(model: str, resp: httpx.Response) -> None:
+    delay = _retry_delay_s(resp)
+    _exhausted_until[model] = time.time() + delay
+    log.warning("Gemini %s quota exhausted, skipping it for %.0f min", model, delay / 60)
+
+
+def _is_exhausted(model: str) -> bool:
+    until = _exhausted_until.get(model)
+    if until is None:
+        return False
+    if time.time() >= until:
+        del _exhausted_until[model]  # Đã reset hạn mức -> dùng lại.
+        return False
+    return True
+
 
 def _response_text(payload: dict) -> str:
     parts = payload["candidates"][0]["content"]["parts"]
@@ -205,6 +239,10 @@ class GeminiVisionProvider(VisionProvider):
         deadline = time.monotonic() + self.total_budget_s
         async with httpx.AsyncClient(timeout=self.timeout_s) as client:
             for model in self.models:
+                if _is_exhausted(model):
+                    quota_hits += 1
+                    last_error = "HTTP 429"
+                    continue
                 remaining = deadline - time.monotonic()
                 if remaining < 5:
                     last_error = "budget_exhausted"
@@ -218,7 +256,10 @@ class GeminiVisionProvider(VisionProvider):
                     )
                     if resp.status_code in _RETRYABLE or resp.status_code == 404:
                         last_error = f"HTTP {resp.status_code}"
-                        quota_hits += resp.status_code == 429
+                        if resp.status_code == 429:
+                            quota_hits += 1
+                            _mark_exhausted(model, resp)
+                            continue
                         log.warning("Gemini %s unavailable (%s), trying next model", model, last_error)
                         continue
                     resp.raise_for_status()

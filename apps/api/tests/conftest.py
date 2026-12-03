@@ -46,3 +46,12 @@ def make_image(sharp: bool = True, brightness: int = 140, size=(640, 480)) -> by
     buf = io.BytesIO()
     img.save(buf, format="JPEG", quality=90)
     return buf.getvalue()
+
+
+@pytest.fixture(autouse=True)
+def _reset_gemini_cooldowns():
+    from app.providers.vision import gemini
+
+    gemini._exhausted_until.clear()
+    yield
+    gemini._exhausted_until.clear()
